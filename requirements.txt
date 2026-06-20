@@ -1,0 +1,19 @@
+Using of MySQL database with Flask application.
+
+    Flask==3.0.3
+    Flask-SQLAlchemy==3.1.1
+    SQLAlchemy==2.0.29
+    Werkzeug==3.0.3
+    pymysql==1.1.0
+    cryptography==42.0.5
+    gunicorn==21.2.0
+
+Using of SQLite database with Flask application.
+
+    Flask==3.0.3
+    Flask-SQLAlchemy==3.1.1
+    SQLAlchemy==2.0.29
+    Werkzeug==3.0.3
+    pymysql==1.1.0
+    cryptography==42.0.5
+    gunicorn==21.2.0
