@@ -3,7 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import date, datetime
 import os
-from sqlalchemy import event
+
 
 app = Flask(__name__)
 app.secret_key = "secret123"
@@ -11,8 +11,14 @@ app.secret_key = "secret123"
 # =========================
 # DATABASE CONFIG (SQLITE)
 # =========================
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+"""BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(BASE_DIR, 'festigo.db')
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False"""
+
+# =========================
+# DATABASE CONFIG (MYSQL)
+# =========================
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:2006@localhost/festigo'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Session security
@@ -21,15 +27,7 @@ app.config['SESSION_COOKIE_SECURE'] = False
 
 db = SQLAlchemy(app)
 
-# =========================
-# ENABLE FOREIGN KEYS SAFELY
-# =========================
-with app.app_context():
-    @event.listens_for(db.engine, "connect")
-    def enable_sqlite_fk(dbapi_connection, connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+
 
 
 # =========================
@@ -156,10 +154,17 @@ def register():
             user_role=role
         )
 
-        db.session.add(new_user)
-        db.session.commit()
-        flash("Registered Successfully")
-        return redirect(url_for('login'))
+        try:
+            db.session.add(new_user)
+            db.session.commit()
+            flash("Registered Successfully")
+            return redirect(url_for('login'))
+
+        except Exception as e:
+            db.session.rollback()
+            print("Registration Error:", e)
+            flash(f"Error: {str(e)}")
+            return redirect(url_for('register'))
 
     return render_template('register.html')
 
